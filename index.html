@@ -59,7 +59,6 @@ h1{font-size:clamp(3.4rem,15vw,6.2rem);line-height:1;background:linear-gradient(
 .reply-card header{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gold);margin-bottom:6px;opacity:.9}
 .reply-card p{font:italic 1.25rem/1.45 'Cormorant Garamond',serif}
 
-/* Polaroids sin depender de archivos de imagen */
 .desk{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:18px;padding:28px 14px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .pol{background:#fdfbf7;border:0;padding:8px 8px 0;box-shadow:0 8px 20px rgba(0,0,0,.45);cursor:pointer;transition:transform .25s;color:var(--ink);font:italic 1.05rem 'Cormorant Garamond',serif;border-radius:3px;text-align:center}
 .pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(1.8deg)}
@@ -75,7 +74,6 @@ h1{font-size:clamp(3.4rem,15vw,6.2rem);line-height:1;background:linear-gradient(
 .love{display:grid;gap:12px;text-align:left}
 .love div{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:14px;padding:14px 20px;font:italic 1.35rem 'Cormorant Garamond',serif;transition:border-color .2s}
 .love div:hover{border-color:var(--gold)}
-.cow-gif{width:130px;height:130px;object-fit:cover;border-radius:18px;border:2px solid var(--gold-soft);box-shadow:0 10px 28px rgba(0,0,0,.5);display:block;margin:22px auto 0}
 
 #map{height:380px;border-radius:16px;border:1px solid var(--gold-soft);z-index:1;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
@@ -156,6 +154,11 @@ h1{font-size:clamp(3.4rem,15vw,6.2rem);line-height:1;background:linear-gradient(
     <button class="btn" data-close>Cerrar</button>
   </div>
 </div>
+
+<section>
+  <h2>Lo que más amo de ti</h2>
+  <div class="love" id="love"></div>
+</section>
 
 <section>
   <h2>Nuestros lugares</h2>
@@ -281,7 +284,6 @@ $('#sendReply').onclick=async()=>{
 };
 cargarRespuestas();
 
-/* Galería Polaroid con recuerdos sin necesidad de archivos */
 const icos=['📸','💛','🌙','✨','🏙️','🌅'];
 C.fotos.forEach(([f,t],i)=>{
   const b=mk('button','pol',`<div class="pol-frame"><span>${icos[i]||'💫'}</span><small>Recuerdo</small></div><span><b>${f}</b> · ${t}</span>`);
