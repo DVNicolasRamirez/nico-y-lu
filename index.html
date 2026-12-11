@@ -1,96 +1,207 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nico & Lu</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-:root{--red:#12307a;--ember:#2f64d0;--amber:#ffd27a;--cream:#f2f6ff;--ink:#0b1635}
+:root{
+  --bg-deep:#040714;
+  --bg-mid:#0a1333;
+  --gold:#f5cf76;
+  --gold-soft:#f5cf7644;
+  --glass:rgba(255,255,255,.07);
+  --glass-border:rgba(255,255,255,.16);
+  --cream:#f6f8ff;
+  --ink:#09112b;
+}
 *{box-sizing:border-box;margin:0}
-body{font:16px/1.6 Inter,system-ui,sans-serif;color:var(--cream);background:linear-gradient(180deg,#050b24,#0b1a4a 45%,#16327a);background-attachment:fixed}
+body{
+  font:16px/1.65 Inter,system-ui,sans-serif;
+  color:var(--cream);
+  background:radial-gradient(ellipse at top,#13245c 0%,var(--bg-mid) 45%,var(--bg-deep) 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) infinite ease-in-out}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
 h1,h2,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600}
-section{max-width:760px;margin:0 auto;padding:64px 20px;text-align:center}
-h2{font-size:2.4rem;line-height:1.1;margin-bottom:24px}
-h1{font-size:clamp(3.2rem,15vw,6rem);line-height:1}
-.sub{opacity:.85;margin:8px 0 28px}
-#cd{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-#cd div{background:#ffffff1f;border:1px solid #ffffff40;border-radius:14px;padding:10px 12px;min-width:64px}
-#cd b{display:block;font:600 1.8rem 'Cormorant Garamond',serif}#cd small{font-size:.7rem;opacity:.8}
-.btn{background:var(--cream);color:var(--red);border:0;border-radius:99px;padding:12px 26px;font:600 1rem Inter,sans-serif;cursor:pointer}
-.btn:focus-visible,.fo:focus-visible,.pol:focus-visible,.tk button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:2000}
+section{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:68px 20px;text-align:center}
+h2{font-size:2.6rem;line-height:1.1;margin-bottom:26px;color:var(--gold);text-shadow:0 0 24px rgba(245,207,118,.25)}
+h1{font-size:clamp(3.4rem,15vw,6.2rem);line-height:1;background:linear-gradient(180deg,#fff 20%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{opacity:.82;margin:8px 0 28px;letter-spacing:.4px}
+
+#cd{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#cd div{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:16px;padding:12px 14px;min-width:68px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+#cd b{display:block;font:600 1.9rem 'Cormorant Garamond',serif;color:var(--gold)}
+#cd small{font-size:.7rem;opacity:.75;text-transform:uppercase;letter-spacing:1px}
+
+.btn{background:linear-gradient(135deg,var(--gold),#e2b04a);color:var(--ink);border:0;border-radius:99px;padding:13px 28px;font:600 .95rem Inter,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(245,207,118,.3);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(245,207,118,.45)}
+.btn-sec{background:var(--glass);color:var(--cream);border:1px solid var(--glass-border);box-shadow:none}
+
+.modal{position:fixed;inset:0;background:rgba(3,6,18,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:2000}
 .modal.on{display:flex}
-.paper{background:var(--cream);color:var(--ink);border-radius:6px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:32px 28px;text-align:left;box-shadow:0 20px 60px #0008}
-.paper p{font:italic 1.35rem/1.5 'Cormorant Garamond',serif;margin-bottom:14px}
-.paper .btn{background:var(--red);color:var(--cream);display:inline-block;margin-top:10px}
-.reply-box{margin-top:18px;padding-top:16px;border-top:1px solid #0b163526}
-.reply-box label{display:block;font-size:.85rem;font-weight:600;color:var(--red);margin-bottom:6px}
-.reply-box input,.reply-box textarea{width:100%;border:1px solid #0b163533;background:#fff;color:var(--ink);border-radius:8px;padding:8px 10px;font:14px Inter,sans-serif;margin-bottom:8px}
-.reply-box textarea{min-height:76px;resize:vertical}
-.replies-list{display:grid;gap:10px;text-align:left;margin-top:14px}
-.reply-item{background:#ffffff1f;border:1px solid #ffffff3a;border-radius:12px;padding:12px 16px}
-.reply-item small{display:block;font-size:.75rem;color:var(--amber);margin-bottom:4px}
-.reply-item p{font:italic 1.25rem/1.4 'Cormorant Garamond',serif}
-.desk{background:var(--cream);border-radius:6px;padding:28px 12px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 10px;box-shadow:0 18px 50px #0006}
-.pol{background:#fff;border:0;padding:8px 8px 0;box-shadow:0 4px 14px #0004;cursor:pointer;transition:transform .2s;color:var(--ink);font:italic 1rem 'Cormorant Garamond',serif}
-.pol:nth-child(odd){transform:rotate(-2.5deg)}.pol:nth-child(even){transform:rotate(2deg)}
-.pol:hover,.pol:focus-visible{transform:rotate(0) scale(1.05);z-index:2}
-.pol-ph{width:100%;aspect-ratio:1;background:linear-gradient(135deg,#12307a,#2f64d0);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:2rem}
-.pol span{display:block;padding:8px 2px}
-#lb .lb-card{background:var(--cream);color:var(--ink);border-radius:8px;padding:24px 20px;max-width:420px;width:100%}
-#lb .lb-ico{font-size:2.2rem;margin-bottom:8px}
-#lb p{margin-top:8px;font:italic 1.35rem 'Cormorant Garamond',serif}
+.paper{background:#0e1738;border:1px solid var(--gold-soft);color:var(--cream);border-radius:18px;max-width:540px;width:100%;max-height:88vh;overflow:auto;padding:30px 26px;text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.paper p{font:italic 1.38rem/1.55 'Cormorant Garamond',serif;margin-bottom:16px}
+.reply-box{margin-top:22px;padding-top:18px;border-top:1px solid var(--glass-border)}
+.reply-box label{display:block;font-size:.85rem;color:var(--gold);margin-bottom:8px;font-weight:600}
+.reply-box input,.reply-box textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--glass-border);border-radius:12px;padding:10px 12px;color:#fff;font:inherit;margin-bottom:10px}
+.reply-box textarea{min-height:84px;resize:vertical}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+
+.replies-grid{display:grid;gap:14px;text-align:left;margin-top:16px}
+.reply-card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-left:3px solid var(--gold);border-radius:14px;padding:16px 20px}
+.reply-card header{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gold);margin-bottom:6px;opacity:.9}
+.reply-card p{font:italic 1.25rem/1.45 'Cormorant Garamond',serif}
+
+/* Polaroids sin depender de archivos de imagen */
+.desk{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:18px;padding:28px 14px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.pol{background:#fdfbf7;border:0;padding:8px 8px 0;box-shadow:0 8px 20px rgba(0,0,0,.45);cursor:pointer;transition:transform .25s;color:var(--ink);font:italic 1.05rem 'Cormorant Garamond',serif;border-radius:3px;text-align:center}
+.pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(1.8deg)}
+.pol:hover{transform:rotate(0) scale(1.05);z-index:2}
+.pol-frame{width:100%;aspect-ratio:1;border-radius:2px;background:linear-gradient(135deg,#0d1b4c,#1e3682);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;color:var(--gold);gap:8px}
+.pol-frame span{font-size:1.8rem}
+.pol-frame small{font:600 .8rem Inter,sans-serif;color:var(--cream);opacity:.85}
+.pol>span{display:block;padding:8px 2px}
+#lb .lb-box{background:#0e1738;border:1px solid var(--gold-soft);border-radius:16px;padding:28px 24px;max-width:440px;width:100%}
+#lb .lb-ico{font-size:2.4rem;margin-bottom:10px}
+#lb p{font:italic 1.4rem 'Cormorant Garamond',serif;color:var(--gold);margin-bottom:16px}
+
 .love{display:grid;gap:12px;text-align:left}
-.love div{background:#ffffff1f;border:1px solid #ffffff3a;border-radius:14px;padding:14px 18px;font:italic 1.35rem 'Cormorant Garamond',serif}
-#map{height:380px;border-radius:14px;border:2px solid #ffffff55;z-index:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
-.chips button{background:#ffffff26;color:var(--cream);border:1px solid #fff6;border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit}
-.pin{font-size:26px;filter:drop-shadow(0 2px 3px #0006);text-align:center}
-.leaflet-popup-content{font:14px Inter,sans-serif;color:var(--ink)}.leaflet-popup-content a{color:var(--red);font-weight:600}
-.yt{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0006}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
-.tabs button{background:#ffffff26;color:var(--cream);border:1px solid #fff6;border-radius:99px;padding:6px 16px;cursor:pointer;font:inherit}.tabs .on{background:var(--cream);color:var(--red)}
-.tix{display:grid;gap:14px}
-.tk{display:flex;align-items:stretch;background:var(--cream);color:var(--ink);border-radius:12px;text-align:left;overflow:hidden;box-shadow:0 6px 20px #0004}
-.tk .t{flex:1;padding:14px 16px;font:italic 1.25rem/1.25 'Cormorant Garamond',serif}.tk .t small{display:block;font:600 .7rem Inter,sans-serif;color:var(--ember);margin-bottom:2px}
-.tk button{border:0;border-left:2px dashed #8fa8d8;background:#dbe6fb;color:var(--red);font:600 .85rem Inter,sans-serif;padding:0 16px;cursor:pointer;min-width:96px}
-.tk.used{opacity:.55}.tk.used .t{text-decoration:line-through}.tk.used button{background:#e5ddd5;color:#6b5a50}
-.wh{position:relative;width:min(320px,86vw);margin:0 auto 18px}.wh canvas{width:100%;display:block;border-radius:50%;box-shadow:0 10px 30px #0006}
-.wh::before{content:'';position:absolute;top:-6px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:22px solid var(--amber);z-index:2}
-.res{background:var(--cream);color:var(--ink);border-radius:12px;padding:14px 16px;font:italic 1.3rem/1.3 'Cormorant Garamond',serif;margin:16px auto 28px;max-width:460px}.res .btn{background:var(--red);color:var(--cream);margin-top:10px}
-.mp{max-width:360px;margin:0 auto;background:#0d0f1a;border:1px solid #ffffff22;border-radius:18px;padding:18px;color:#fff;box-shadow:0 14px 40px #0008;text-align:left}
-.mp img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
-.mi{margin:14px 0 6px}.mi b{display:block;font:600 1.1rem/1.25 Inter,sans-serif}.mi small{opacity:.65}
-.bar{display:flex;align-items:center;gap:8px;font-size:.75rem;opacity:.85}.bar input{flex:1;accent-color:#fff}
-.ppb{display:block;margin:10px auto;width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#0d0f1a;font-size:1.5rem;cursor:pointer}
-.lnk{background:none;border:0;color:#ffffffb0;font:inherit;font-size:.85rem;cursor:pointer;display:block;margin:0 auto;text-decoration:underline}
+.love div{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:14px;padding:14px 20px;font:italic 1.35rem 'Cormorant Garamond',serif;transition:border-color .2s}
+.love div:hover{border-color:var(--gold)}
+.cow-gif{width:130px;height:130px;object-fit:cover;border-radius:18px;border:2px solid var(--gold-soft);box-shadow:0 10px 28px rgba(0,0,0,.5);display:block;margin:22px auto 0}
+
+#map{height:380px;border-radius:16px;border:1px solid var(--gold-soft);z-index:1;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chips button{background:var(--glass);color:var(--cream);border:1px solid var(--glass-border);border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.9rem;transition:all .2s}
+.chips button:hover{border-color:var(--gold);color:var(--gold)}
+.pin{font-size:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7));text-align:center}
+.leaflet-popup-content{font:14px Inter,sans-serif;color:var(--ink)}.leaflet-popup-content a{color:#12307a;font-weight:600}
+
+.mp{max-width:360px;margin:0 auto;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--glass-border);border-radius:20px;padding:20px;color:#fff;box-shadow:0 18px 45px rgba(0,0,0,.5);text-align:left}
+.mp img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.mi{margin:14px 0 6px}.mi b{display:block;font:600 1.1rem/1.25 Inter,sans-serif;color:var(--gold)}.mi small{opacity:.7}
+.bar{display:flex;align-items:center;gap:8px;font-size:.75rem;opacity:.85}.bar input{flex:1;accent-color:var(--gold)}
+.ppb{display:block;margin:12px auto;width:62px;height:62px;border-radius:50%;border:0;background:var(--gold);color:var(--ink);font-size:1.4rem;cursor:pointer;box-shadow:0 4px 18px rgba(245,207,118,.35)}
+.lnk{background:none;border:0;color:rgba(255,255,255,.75);font:inherit;font-size:.85rem;cursor:pointer;display:block;margin:0 auto;text-decoration:underline}
+.yt{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt.off{position:absolute;left:-9999px;width:320px;height:180px}.mp~.yt{max-width:360px;margin:14px auto 0}
+
+.wh{position:relative;width:min(320px,86vw);margin:0 auto 20px}
+.wh canvas{width:100%;display:block;border-radius:50%;box-shadow:0 12px 35px rgba(0,0,0,.55);border:3px solid var(--gold-soft)}
+.wh::before{content:'';position:absolute;top:-6px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:22px solid var(--gold);z-index:2}
+.res{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--gold-soft);color:var(--cream);border-radius:14px;padding:16px;font:italic 1.35rem/1.3 'Cormorant Garamond',serif;margin:18px auto 28px;max-width:460px}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{background:var(--glass);color:var(--cream);border:1px solid var(--glass-border);border-radius:99px;padding:6px 16px;cursor:pointer;font:inherit}
+.tabs .on{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:600}
+.tix{display:grid;gap:12px}
+.tk{display:flex;align-items:stretch;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);color:var(--cream);border-radius:14px;text-align:left;overflow:hidden}
+.tk .t{flex:1;padding:14px 16px;font:italic 1.25rem/1.25 'Cormorant Garamond',serif}
+.tk .t small{display:block;font:600 .7rem Inter,sans-serif;color:var(--gold);margin-bottom:2px;text-transform:uppercase;letter-spacing:.8px}
+.tk button{border:0;border-left:1px dashed var(--gold-soft);background:rgba(245,207,118,.15);color:var(--gold);font:600 .85rem Inter,sans-serif;padding:0 16px;cursor:pointer;min-width:96px}
+.tk.used{opacity:.45}.tk.used .t{text-decoration:line-through}
 @media(min-width:640px){.desk{grid-template-columns:repeat(3,1fr)}}
-</style></head><body>
-<section><p class="sub">Para ti, con amor</p><h1 id="nm"></h1><p class="sub">Llevan juntos</p><div id="cd" aria-live="off"></div><br>
-<button class="btn" id="open">Abrir carta</button></section>
-<div class="modal" id="m1"><div class="paper"><div id="msg"></div>
-<div class="reply-box">
-<label for="repText">Responder a esta carta:</label>
-<input type="text" id="repAuthor" value="Lu" placeholder="Tu nombre">
-<textarea id="repText" placeholder="Escribe tu respuesta aquí..."></textarea>
-<button class="btn" id="sendReply">Guardar respuesta</button>
-<button class="btn" data-close style="background:#dbe6fb;color:var(--red);margin-left:8px">Cerrar</button>
-<small id="repStatus" style="display:block;margin-top:8px;color:var(--red)"></small>
-</div></div></div>
-<section><h2>Respuestas a las cartas</h2><div class="replies-list" id="repliesList"><p class="sub">Cargando respuestas...</p></div></section>
-<section><h2>Nuestros momentos</h2><div class="desk" id="desk"></div></section>
-<div class="modal" id="lb"><div class="lb-card"><div class="lb-ico">✨</div><p></p><button class="btn" data-close style="background:var(--red);color:var(--cream);margin-top:12px">Cerrar</button></div></div>
-<section><h2>Lo que más amo de ti</h2><div class="love" id="love"></div></section>
-<section><h2>Nuestros lugares</h2><div id="map"></div><div class="chips" id="chips"></div></section>
-<section><h2>Nuestra canción</h2><div class="mp"><img id="cov" alt="Portada de la canción"><div class="mi"><b id="tt">Nuestra canción</b><small id="ar">YouTube</small></div><div class="bar"><span id="t1">0:00</span><input type="range" id="sk" min="0" max="100" value="0" aria-label="Progreso"><span id="t2">0:00</span></div><button class="ppb" id="pp" aria-label="Reproducir o pausar">▶</button><button class="lnk" id="tv">Ver video</button><a class="lnk" id="yl" target="_blank" rel="noopener" style="text-align:center;margin-top:6px">Abrir en YouTube</a></div><div class="yt off" id="ytw"><div id="yt"></div></div></section>
-<section><h2>Tus vales</h2><p class="sub">¿No sabes cuál elegir? Gira la ruleta</p><div class="wh"><canvas id="wh" width="640" height="640" aria-label="Ruleta de vales"></canvas></div><button class="btn" id="spin">Girar</button><div id="res" aria-live="polite"></div><div class="tabs" id="tabs"></div><div class="tix" id="tix"></div></section>
-<section><h2>Para siempre</h2><p class="serif" style="font-size:1.6rem">Con cariño, <span id="from"></span></p></section>
-<section style="padding-top:0"><p class="serif" style="font-size:1.3rem;opacity:.9">PDT: Aquí almacenaremos nuestros momentos juntos</p></section>
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<section>
+  <p class="sub">Para ti, bajo las estrellas</p>
+  <h1 id="nm"></h1>
+  <p class="sub">Llevan juntos</p>
+  <div id="cd" aria-live="off"></div><br>
+  <button class="btn" id="open">Abrir carta</button>
+</section>
+
+<div class="modal" id="m1">
+  <div class="paper">
+    <div id="msg"></div>
+    <div class="reply-box">
+      <label for="repText">Escribe una respuesta para dejarla guardada en nuestra página:</label>
+      <input type="text" id="repAuthor" value="Lu" placeholder="Tu nombre">
+      <textarea id="repText" placeholder="Escribe aquí lo que sientes..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-sec" data-close>Cerrar</button>
+        <button class="btn" id="sendReply">Guardar respuesta</button>
+      </div>
+      <small id="repStatus" style="display:block;margin-top:8px;color:var(--gold)"></small>
+    </div>
+  </div>
+</div>
+
+<section id="sec-respuestas">
+  <h2>Nuestras respuestas</h2>
+  <p class="sub">Lo que nos decimos después de leer cada carta</p>
+  <div class="replies-grid" id="repliesList">
+    <p style="opacity:.65;font-size:.95rem">Cargando respuestas...</p>
+  </div>
+</section>
+
+<section>
+  <h2>Nuestros momentos</h2>
+  <div class="desk" id="desk"></div>
+</section>
+
+<div class="modal" id="lb">
+  <div class="lb-box">
+    <div class="lb-ico">✨</div>
+    <p></p>
+    <button class="btn" data-close>Cerrar</button>
+  </div>
+</div>
+
+<section>
+  <h2>Lo que más amo de ti</h2>
+  <div class="love" id="love"></div>
+  <img class="cow-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW54Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6/3ohs4kOHz0Yn2yI62s/giphy.gif" alt="Vaca tierna">
+</section>
+
+<section>
+  <h2>Nuestros lugares</h2>
+  <div id="map"></div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section>
+  <h2>Nuestra canción</h2>
+  <div class="mp">
+    <img id="cov" alt="Portada de la canción">
+    <div class="mi"><b id="tt">Nuestra canción</b><small id="ar">YouTube</small></div>
+    <div class="bar"><span id="t1">0:00</span><input type="range" id="sk" min="0" max="100" value="0" aria-label="Progreso"><span id="t2">0:00</span></div>
+    <button class="ppb" id="pp" aria-label="Reproducir o pausar">▶</button>
+    <button class="lnk" id="tv">Ver video</button>
+    <a class="lnk" id="yl" target="_blank" rel="noopener" style="text-align:center;margin-top:6px">Abrir en YouTube</a>
+  </div>
+  <div class="yt off" id="ytw"><div id="yt"></div></div>
+</section>
+
+<section>
+  <h2>Tus vales</h2>
+  <p class="sub">¿No sabes cuál elegir? Gira la ruleta</p>
+  <div class="wh"><canvas id="wh" width="640" height="640" aria-label="Ruleta de vales"></canvas></div>
+  <button class="btn" id="spin">Girar</button>
+  <div id="res" aria-live="polite"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="tix" id="tix"></div>
+</section>
+
+<section>
+  <h2>Para siempre</h2>
+  <p class="serif" style="font-size:1.7rem;color:var(--gold)">Con cariño, <span id="from"></span></p>
+  <p class="serif" style="font-size:1.25rem;opacity:.85;margin-top:10px">PDT: Aquí almacenaremos nuestros momentos juntos</p>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const SUPABASE_URL="https://mrzzxnnqqznjfbcgsabh.supabase.co";
-const SUPABASE_KEY="sb_publishable_HfPgEDLJh28HtxmvSb9Svg_xFvuO02k";
+const SUPABASE_URL = "https://mrzzxnnqqznjfbcgsabh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_HfPgEDLJh28HtxmvSb9Svg_xFvuO02k";
 
 const C={
  de:"Nico",para:"Lu",desde:"2024-11-16T00:00:00",
@@ -103,44 +214,85 @@ const C={
 };
 
 const $=s=>document.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
-$('#nm').textContent=C.de+' & '+C.para;$('#from').textContent=C.de;
+
+for(let i=0;i<75;i++){
+  const s=mk('div','star');
+  const sz=(Math.random()*2.5+1)+'px';
+  s.style.cssText=`width:${sz};height:${sz};top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+  $('#stars').append(s);
+}
+
+$('#nm').textContent=C.de+' & '+C.para;
+$('#from').textContent=C.de;
 C.carta.forEach(p=>$('#msg').append(mk('p','',p)));
 const st=new Date(C.desde);
-function tick(){const s=Math.max(0,Math.floor((Date.now()-st)/1000)),d=Math.floor(s/86400);$('#cd').innerHTML=[[Math.floor(d/365),'años'],[d%365,'días'],[Math.floor(s/3600)%24,'horas'],[Math.floor(s/60)%60,'min'],[s%60,'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}
+function tick(){
+  const s=Math.max(0,Math.floor((Date.now()-st)/1000)),d=Math.floor(s/86400);
+  $('#cd').innerHTML=[[Math.floor(d/365),'años'],[d%365,'días'],[Math.floor(s/3600)%24,'horas'],[Math.floor(s/60)%60,'min'],[s%60,'seg']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
+}
 tick();setInterval(tick,1000);
+
 $('#open').onclick=()=>$('#m1').classList.add('on');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
 document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on')});
 
 async function cargarRespuestas(){
- const cont=$('#repliesList');
- try{
-  const res=await fetch(`${SUPABASE_URL}/rest/v1/respuestas?select=*&order=created_at.desc`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
-  const data=await res.json();
-  if(!Array.isArray(data)||!data.length){cont.innerHTML='<p class="sub">Aún no hay respuestas guardadas.</p>';return;}
-  cont.innerHTML=data.map(r=>{
-   const f=new Date(r.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-   return `<div class="reply-item"><small>${r.autor||'Lu'} · ${f}</small><p>${r.mensaje.replace(/</g,'&lt;')}</p></div>`;
-  }).join('');
- }catch(e){cont.innerHTML='<p class="sub">No se pudieron cargar las respuestas.</p>';}
+  const cont=$('#repliesList');
+  try{
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/respuestas?select=*&order=created_at.desc`,{
+      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}
+    });
+    const data=await res.json();
+    if(!Array.isArray(data)||!data.length){
+      cont.innerHTML='<p style="opacity:.7;font-size:.95rem">Aún no hay respuestas guardadas. ¡Abre la carta y escribe la primera!</p>';
+      return;
+    }
+    cont.innerHTML=data.map(r=>{
+      const fecha=new Date(r.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      return `<article class="reply-card"><header><b>${r.autor||'Lu'}</b><span>${fecha}</span></header><p>${r.mensaje.replace(/</g,'&lt;')}</p></article>`;
+    }).join('');
+  }catch(e){
+    cont.innerHTML='<p style="opacity:.7">No se pudieron cargar las respuestas en este momento.</p>';
+  }
 }
+
 $('#sendReply').onclick=async()=>{
- const autor=$('#repAuthor').value.trim()||'Lu',mensaje=$('#repText').value.trim(),status=$('#repStatus');
- if(!mensaje){status.textContent='Escribe un mensaje antes de guardar.';return;}
- status.textContent='Guardando...';
- try{
-  const res=await fetch(`${SUPABASE_URL}/rest/v1/respuestas`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({autor,mensaje})});
-  if(res.ok){$('#repText').value='';status.textContent='¡Guardado!';await cargarRespuestas();setTimeout(()=>{$('#m1').classList.remove('on');status.textContent='';},1000);}
-  else{status.textContent='Error al guardar.';}
- }catch(e){status.textContent='Error de conexión.';}
+  const autor=$('#repAuthor').value.trim()||'Lu';
+  const mensaje=$('#repText').value.trim();
+  const status=$('#repStatus');
+  if(!mensaje){status.textContent='Escribe un mensajito antes de guardar.';return;}
+  status.textContent='Guardando respuesta...';
+  try{
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/respuestas`,{
+      method:'POST',
+      headers:{
+        'apikey':SUPABASE_KEY,
+        'Authorization':`Bearer ${SUPABASE_KEY}`,
+        'Content-Type':'application/json',
+        'Prefer':'return=minimal'
+      },
+      body:JSON.stringify({autor,mensaje})
+    });
+    if(res.ok){
+      $('#repText').value='';
+      status.textContent='¡Respuesta guardada en la página!';
+      await cargarRespuestas();
+      setTimeout(()=>{$('#m1').classList.remove('on');status.textContent='';},1100);
+    }else{
+      status.textContent='Error al guardar. Revisa que la tabla "respuestas" tenga RLS desactivado.';
+    }
+  }catch(e){
+    status.textContent='Error de conexión.';
+  }
 };
 cargarRespuestas();
 
-const icos=['📷','💙','🌟','☁️','🏙️','🌅'];
+/* Galería Polaroid con recuerdos sin necesidad de archivos */
+const icos=['📸','💛','🌙','✨','🏙️','🌅'];
 C.fotos.forEach(([f,t],i)=>{
- const b=mk('button','pol',`<div class="pol-ph">${icos[i]||'✨'}</div><span><b>${f}</b> · ${t}</span>`);
- b.onclick=()=>{$('#lb .lb-ico').textContent=icos[i]||'✨';$('#lb p').textContent=f+' — '+t;$('#lb').classList.add('on')};
- $('#desk').append(b);
+  const b=mk('button','pol',`<div class="pol-frame"><span>${icos[i]||'💫'}</span><small>Recuerdo</small></div><span><b>${f}</b> · ${t}</span>`);
+  b.onclick=()=>{$('#lb .lb-ico').textContent=icos[i]||'💫';$('#lb p').textContent=f+' — '+t;$('#lb').classList.add('on')};
+  $('#desk').append(b);
 });
 
 C.amo.forEach(t=>$('#love').append(mk('div','',t)));
@@ -148,14 +300,18 @@ C.amo.forEach(t=>$('#love').append(mk('div','',t)));
 const map=L.map('map',{scrollWheelZoom:false}),mks=[];
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
 C.lugares.forEach(([n,la,lo,t])=>{
- const k=L.marker([la,lo],{icon:L.divIcon({html:'❤️',className:'pin',iconSize:[28,28]})}).addTo(map).bindPopup(`<b>${n}</b><br>${t}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}">Abrir en Google Maps</a>`);
- mks.push(k);
- const c=mk('button','',n);c.onclick=()=>{map.flyTo([la,lo],11);k.openPopup()};$('#chips').append(c);
+  const k=L.marker([la,lo],{icon:L.divIcon({html:'❤️',className:'pin',iconSize:[28,28]})}).addTo(map)
+    .bindPopup(`<b>${n}</b><br>${t}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}">Abrir en Google Maps</a>`);
+  mks.push(k);
+  const c=mk('button','',n);
+  c.onclick=()=>{map.flyTo([la,lo],11);k.openPopup()};
+  $('#chips').append(c);
 });
 map.fitBounds(L.latLngBounds(C.lugares.map(p=>[p[1],p[2]])).pad(.2));
 
 const id=(C.cancion.match(/(?:youtu\.be\/|v=)([\w-]{11})/)||[])[1];
-$('#yl').href='https://www.youtube.com/watch?v='+id;$('#cov').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+$('#yl').href='https://www.youtube.com/watch?v='+id;
+$('#cov').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
 let yp,tm;const fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function up(){if(!yp||!yp.getDuration)return;const d=yp.getDuration()||1,c=yp.getCurrentTime();$('#sk').value=c/d*100;$('#t1').textContent=fm(c);$('#t2').textContent=fm(d)}
 window.onYouTubeIframeAPIReady=()=>{yp=new YT.Player('yt',{videoId:id,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{const d=yp.getVideoData();if(d.title)$('#tt').textContent=d.title;if(d.author)$('#ar').textContent=d.author;up()},onStateChange:e=>{const on=e.data===1;$('#pp').textContent=on?'❚❚':'▶';clearInterval(tm);if(on)tm=setInterval(up,500);if(e.data===0)up()}}})};
@@ -168,11 +324,59 @@ const used=new Set(JSON.parse(localStorage.getItem('vales_used')||'[]'));
 const saveUsed=()=>localStorage.setItem('vales_used',JSON.stringify([...used]));
 let cat='Todos',ang=0,spinning=false;
 const cats=['Todos',...new Set(C.vales.map(v=>v[0]))];
-function renderTabs(){$('#tabs').innerHTML='';cats.forEach(c=>{const b=mk('button',c===cat?'on':'',c);b.onclick=()=>{cat=c;renderTabs();renderTix()};$('#tabs').append(b)})}
-function renderTix(){$('#tix').innerHTML='';C.vales.forEach(([c,t],i)=>{if(cat!=='Todos'&&c!==cat)return;const row=mk('div','tk'+(used.has(i)?' used':''),`<div class="t"><small>${c}</small>${t}</div><button>${used.has(i)?'Canjeado':'Canjear'}</button>`);row.querySelector('button').onclick=()=>{used.has(i)?used.delete(i):used.add(i);saveUsed();renderTix();drawWheel()};$('#tix').append(row)})}
+function renderTabs(){
+  $('#tabs').innerHTML='';
+  cats.forEach(c=>{
+    const b=mk('button',c===cat?'on':'',c);
+    b.onclick=()=>{cat=c;renderTabs();renderTix()};
+    $('#tabs').append(b);
+  });
+}
+function renderTix(){
+  $('#tix').innerHTML='';
+  C.vales.forEach(([c,t],i)=>{
+    if(cat!=='Todos'&&c!==cat)return;
+    const row=mk('div','tk'+(used.has(i)?' used':''),`<div class="t"><small>${c}</small>${t}</div><button>${used.has(i)?'Canjeado':'Canjear'}</button>`);
+    row.querySelector('button').onclick=()=>{used.has(i)?used.delete(i):used.add(i);saveUsed();renderTix();drawWheel()};
+    $('#tix').append(row);
+  });
+}
 const cv=$('#wh'),ctx=cv.getContext('2d');
-function drawWheel(){const avail=C.vales.map((v,i)=>({v,i})).filter(x=>!used.has(x.i));const n=avail.length||1,arc=2*Math.PI/n;ctx.clearRect(0,0,640,640);avail.forEach((item,k)=>{const a=ang+k*arc;ctx.beginPath();ctx.moveTo(320,320);ctx.arc(320,320,310,a,a+arc);ctx.fillStyle=k%2?'#12307a':'#1e469e';ctx.fill();ctx.strokeStyle='#ffd27a55';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(320,320);ctx.rotate(a+arc/2);ctx.fillStyle='#f2f6ff';ctx.font='600 18px Inter,sans-serif';ctx.textAlign='right';const lbl=item.v[1].replace(/^Vale por /i,'').slice(0,26)+'…';ctx.fillText(lbl,285,6);ctx.restore()})}
-$('#spin').onclick=()=>{const avail=C.vales.map((v,i)=>({v,i})).filter(x=>!used.has(x.i));if(spinning||!avail.length)return;spinning=true;const extra=Math.random()*Math.PI*2+Math.PI*8,start=ang,dur=3200,t0=performance.now();function anim(now){const p=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-p,3);ang=start+extra*ease;drawWheel();if(p<1)requestAnimationFrame(anim);else{spinning=false;const n=avail.length,arc=2*Math.PI/n;const norm=((1.5*Math.PI-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const win=avail[Math.floor(norm/arc)];$('#res').innerHTML=`<div class="res">✨ Te tocó: <b>${win.v[1]}</b></div>`}}requestAnimationFrame(anim)};
+function drawWheel(){
+  const avail=C.vales.map((v,i)=>({v,i})).filter(x=>!used.has(x.i));
+  const n=avail.length||1,arc=2*Math.PI/n;
+  ctx.clearRect(0,0,640,640);
+  avail.forEach((item,k)=>{
+    const a=ang+k*arc;
+    ctx.beginPath();ctx.moveTo(320,320);ctx.arc(320,320,310,a,a+arc);
+    ctx.fillStyle=k%2?'#14255c':'#1e3682';ctx.fill();
+    ctx.strokeStyle='#f5cf7655';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(320,320);ctx.rotate(a+arc/2);
+    ctx.fillStyle='#f6f8ff';ctx.font='600 18px Inter,sans-serif';ctx.textAlign='right';
+    const lbl=item.v[1].replace(/^Vale por /i,'').slice(0,26)+'…';
+    ctx.fillText(lbl,285,6);ctx.restore();
+  });
+}
+$('#spin').onclick=()=>{
+  const avail=C.vales.map((v,i)=>({v,i})).filter(x=>!used.has(x.i));
+  if(spinning||!avail.length)return;
+  spinning=true;
+  const extra=Math.random()*Math.PI*2+Math.PI*8,start=ang,dur=3200,t0=performance.now();
+  function anim(now){
+    const p=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-p,3);
+    ang=start+extra*ease;drawWheel();
+    if(p<1)requestAnimationFrame(anim);
+    else{
+      spinning=false;
+      const n=avail.length,arc=2*Math.PI/n;
+      const norm=((1.5*Math.PI-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      const win=avail[Math.floor(norm/arc)];
+      $('#res').innerHTML=`<div class="res">✨ Te tocó: <b>${win.v[1]}</b></div>`;
+    }
+  }
+  requestAnimationFrame(anim);
+};
 renderTabs();renderTix();drawWheel();
 </script>
-</body></html>
+</body>
+</html>
